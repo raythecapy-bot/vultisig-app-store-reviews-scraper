@@ -70,3 +70,10 @@ Started: 2026-02-11T16:17:00
 - Files changed: Dockerfile, docker-compose.yml, test_docker_config.py, progress.txt
 - **Learnings:** `docker-compose -f docker-compose.yml config` is the reliable way to validate compose on this host.
 ---
+
+## 2026-02-11 17:26 - US-008: README.md documentation
+- Added README.md documenting service overview, local setup, Docker deployment, data storage, Telegram digest behavior, and all API endpoints.
+- Added a lightweight test to ensure README exists and continues to document the public endpoint contract.
+- Files changed: README.md, test_readme.py, progress.txt
+- **Learnings:** For doc-only stories, a small contract test helps prevent endpoints drifting without updating documentation.
+---

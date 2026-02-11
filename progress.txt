@@ -8,9 +8,6 @@ Started: 2026-02-11T16:17:00
 - Health endpoint returns {"status": "ok", "service": "<name>", "timestamp": "..."}
 - Use venv at .venv/ (system python is externally managed)
 - Tests use pytest with FastAPI TestClient
-- Persist Pydantic models as JSON with model_dump(mode="json") and restore with model_validate
-- For App Store RSS scraping: use iTunes Search API to resolve trackId, then RSS JSON feed; parse ISO datetimes, convert trailing 'Z' to +00:00
-- In tests, patch `scrapers.httpx.Client` with a fake context manager client and (if needed) block `app_store_scraper` import to force RSS path
 
 ---
 
@@ -23,6 +20,7 @@ Started: 2026-02-11T16:17:00
 - All deps install successfully, all tests pass
 - **Learnings:** System python is externally managed, need venv. reddit-monitor pattern is straightforward FastAPI.
 ---
+
 
 ## 2026-02-11 16:45 - US-002: Review data models and storage layer
 - Added Pydantic models for Review + ReviewStore enum
@@ -53,4 +51,13 @@ Started: 2026-02-11T16:17:00
 - Added tests covering empty input, grouping + stars + summary, negative highlighting, and truncation behavior.
 - Files changed: formatter.py, test_formatter.py, progress.txt
 - **Learnings:** Keep digest output deterministic by rendering store sections in fixed order (iOS then Android) regardless of input ordering.
+---
+
+## 2026-02-11 17:45 - US-006: API endpoints: /scrape, /reviews/latest, /reviews/stats
+- Implemented POST /scrape to fetch from iOS + Google Play scrapers, dedupe/persist via ReviewStorage, and return Telegram digest + new reviews payload.
+- Implemented GET /reviews/latest with limit query param and date-desc sorting.
+- Implemented GET /reviews/stats with avg rating, counts by star/store/sentiment, and oldest/newest review dates.
+- Added endpoint tests with mocked scrapers and isolated temp storage.
+- Files changed: api.py, test_api_endpoints.py, progress.txt
+- **Learnings:** Enum `str()` serializes as 'ReviewStore.ios' — use `.value` for stable JSON keys.
 ---

@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  app-store-reviews:
+    build: .
+    container_name: app-store-reviews
+    restart: unless-stopped
+    ports:
+      - "8103:8103"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - giga-network
+
+networks:
+  giga-network:
+    external: true

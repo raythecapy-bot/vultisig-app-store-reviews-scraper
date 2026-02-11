@@ -8,6 +8,7 @@ Started: 2026-02-11T16:17:00
 - Health endpoint returns {"status": "ok", "service": "<name>", "timestamp": "..."}
 - Use venv at .venv/ (system python is externally managed)
 - Tests use pytest with FastAPI TestClient
+- On this host, Docker Compose is available as `docker-compose` (v1), not `docker compose`
 
 ---
 
@@ -60,4 +61,12 @@ Started: 2026-02-11T16:17:00
 - Added endpoint tests with mocked scrapers and isolated temp storage.
 - Files changed: api.py, test_api_endpoints.py, progress.txt
 - **Learnings:** Enum `str()` serializes as 'ReviewStore.ios' — use `.value` for stable JSON keys.
+---
+
+## 2026-02-11 17:24 - US-007: Dockerfile and docker-compose.yml
+- Added Dockerfile (python:3.12-slim) following reddit-monitor pattern, including curl-based healthcheck on port 8103 and uvicorn CMD.
+- Added docker-compose.yml for app-store-reviews service with port 8103, external network giga-network, and ./data volume mount.
+- Added tests validating Dockerfile/compose essentials.
+- Files changed: Dockerfile, docker-compose.yml, test_docker_config.py, progress.txt
+- **Learnings:** `docker-compose -f docker-compose.yml config` is the reliable way to validate compose on this host.
 ---

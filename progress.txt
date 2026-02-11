@@ -9,6 +9,8 @@ Started: 2026-02-11T16:17:00
 - Use venv at .venv/ (system python is externally managed)
 - Tests use pytest with FastAPI TestClient
 - Persist Pydantic models as JSON with model_dump(mode="json") and restore with model_validate
+- For App Store RSS scraping: use iTunes Search API to resolve trackId, then RSS JSON feed; parse ISO datetimes, convert trailing 'Z' to +00:00
+- In tests, patch `scrapers.httpx.Client` with a fake context manager client and (if needed) block `app_store_scraper` import to force RSS path
 
 ---
 
@@ -36,4 +38,12 @@ Started: 2026-02-11T16:17:00
 - Added unit tests mocking google_play_scraper.reviews for mapping + exception handling
 - Files changed: scrapers.py, test_scraper_google.py, progress.txt
 - **Learnings:** Mock the module-level imported `reviews` function (scrapers.reviews) to keep tests fast and deterministic.
+---
+
+## 2026-02-11 17:05 - US-004: iOS App Store scraper
+- Added AppStoreScraper that resolves Vultisig iOS app id via iTunes Search API, then fetches reviews via `app_store_scraper` when available, with RSS JSON feed fallback.
+- Implemented robust mapping for RSS entries into Review (store=ios) including review_id/author/rating/title/body/date with ISO datetime parsing.
+- Added unit tests mocking httpx Client to verify mapping, app id resolution, and exception handling.
+- Files changed: scrapers.py, test_scraper_apple.py, progress.txt
+- **Learnings:** Apple's RSS JSON feed includes a first non-review entry (app metadata) that should be skipped.
 ---

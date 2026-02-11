@@ -1,0 +1,79 @@
+# Progress Log
+Run: 45293b4b-aabb-4855-a99a-b619507b50d3
+Task: Build App Store Reviews scraper for Vultisig
+Started: 2026-02-11T16:17:00
+
+## Codebase Patterns
+- Follow reddit-monitor pattern: FastAPI app in api.py, data/ dir for JSON storage, uvicorn on assigned port
+- Health endpoint returns {"status": "ok", "service": "<name>", "timestamp": "..."}
+- Use venv at .venv/ (system python is externally managed)
+- Tests use pytest with FastAPI TestClient
+- On this host, Docker Compose is available as `docker-compose` (v1), not `docker compose`
+
+---
+
+## 2026-02-11 16:17 - US-001: Project scaffolding and dependencies
+- Created project directory structure at /home/paaao/Giga/repos/scrapers/vultisig/app-store-reviews/
+- Created requirements.txt with all required dependencies
+- Created minimal api.py with health check endpoint on port 8103
+- Created data/ directory with .gitkeep, .gitignore, __init__.py
+- Created test_api.py with 2 tests for health endpoint
+- All deps install successfully, all tests pass
+- **Learnings:** System python is externally managed, need venv. reddit-monitor pattern is straightforward FastAPI.
+---
+
+
+## 2026-02-11 16:45 - US-002: Review data models and storage layer
+- Added Pydantic models for Review + ReviewStore enum
+- Implemented ReviewStorage with JSON persistence for reviews and seen IDs, with dedupe and 10k cap
+- Added tests for storage load/save, dedup, seen ID cap
+- Files changed: models.py, storage.py, test_storage.py, progress.txt
+- **Learnings:** Use datetime field for review date; serialize/deserialize via Pydantic JSON mode for safe roundtrips.
+---
+
+## 2026-02-11 16:55 - US-003: Google Play Store scraper
+- Added GooglePlayScraper using google_play_scraper.reviews (Sort.NEWEST) for com.vultisig.wallet
+- Mapped fields into Review model (store=android, reviewId/userName/score/content/at)
+- Added unit tests mocking google_play_scraper.reviews for mapping + exception handling
+- Files changed: scrapers.py, test_scraper_google.py, progress.txt
+- **Learnings:** Mock the module-level imported `reviews` function (scrapers.reviews) to keep tests fast and deterministic.
+---
+
+## 2026-02-11 17:05 - US-004: iOS App Store scraper
+- Added AppStoreScraper that resolves Vultisig iOS app id via iTunes Search API, then fetches reviews via `app_store_scraper` when available, with RSS JSON feed fallback.
+- Implemented robust mapping for RSS entries into Review (store=ios) including review_id/author/rating/title/body/date with ISO datetime parsing.
+- Added unit tests mocking httpx Client to verify mapping, app id resolution, and exception handling.
+- Files changed: scrapers.py, test_scraper_apple.py, progress.txt
+- **Learnings:** Apple's RSS JSON feed includes a first non-review entry (app metadata) that should be skipped.
+---
+
+## 2026-02-11 17:20 - US-005: Telegram message formatter
+- Implemented Telegram digest formatter that groups reviews by store, includes summary line with avg rating, star emoji rendering, negative review highlighting, and body truncation.
+- Added tests covering empty input, grouping + stars + summary, negative highlighting, and truncation behavior.
+- Files changed: formatter.py, test_formatter.py, progress.txt
+- **Learnings:** Keep digest output deterministic by rendering store sections in fixed order (iOS then Android) regardless of input ordering.
+---
+
+## 2026-02-11 17:45 - US-006: API endpoints: /scrape, /reviews/latest, /reviews/stats
+- Implemented POST /scrape to fetch from iOS + Google Play scrapers, dedupe/persist via ReviewStorage, and return Telegram digest + new reviews payload.
+- Implemented GET /reviews/latest with limit query param and date-desc sorting.
+- Implemented GET /reviews/stats with avg rating, counts by star/store/sentiment, and oldest/newest review dates.
+- Added endpoint tests with mocked scrapers and isolated temp storage.
+- Files changed: api.py, test_api_endpoints.py, progress.txt
+- **Learnings:** Enum `str()` serializes as 'ReviewStore.ios' — use `.value` for stable JSON keys.
+---
+
+## 2026-02-11 17:24 - US-007: Dockerfile and docker-compose.yml
+- Added Dockerfile (python:3.12-slim) following reddit-monitor pattern, including curl-based healthcheck on port 8103 and uvicorn CMD.
+- Added docker-compose.yml for app-store-reviews service with port 8103, external network giga-network, and ./data volume mount.
+- Added tests validating Dockerfile/compose essentials.
+- Files changed: Dockerfile, docker-compose.yml, test_docker_config.py, progress.txt
+- **Learnings:** `docker-compose -f docker-compose.yml config` is the reliable way to validate compose on this host.
+---
+
+## 2026-02-11 17:26 - US-008: README.md documentation
+- Added README.md documenting service overview, local setup, Docker deployment, data storage, Telegram digest behavior, and all API endpoints.
+- Added a lightweight test to ensure README exists and continues to document the public endpoint contract.
+- Files changed: README.md, test_readme.py, progress.txt
+- **Learnings:** For doc-only stories, a small contract test helps prevent endpoints drifting without updating documentation.
+---

@@ -29,3 +29,11 @@ Started: 2026-02-11T16:17:00
 - Files changed: models.py, storage.py, test_storage.py, progress.txt
 - **Learnings:** Use datetime field for review date; serialize/deserialize via Pydantic JSON mode for safe roundtrips.
 ---
+
+## 2026-02-11 16:55 - US-003: Google Play Store scraper
+- Added GooglePlayScraper using google_play_scraper.reviews (Sort.NEWEST) for com.vultisig.wallet
+- Mapped fields into Review model (store=android, reviewId/userName/score/content/at)
+- Added unit tests mocking google_play_scraper.reviews for mapping + exception handling
+- Files changed: scrapers.py, test_scraper_google.py, progress.txt
+- **Learnings:** Mock the module-level imported `reviews` function (scrapers.reviews) to keep tests fast and deterministic.
+---

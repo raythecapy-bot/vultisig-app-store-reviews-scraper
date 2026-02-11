@@ -1,0 +1,31 @@
+# Progress Log
+Run: 45293b4b-aabb-4855-a99a-b619507b50d3
+Task: Build App Store Reviews scraper for Vultisig
+Started: 2026-02-11T16:17:00
+
+## Codebase Patterns
+- Follow reddit-monitor pattern: FastAPI app in api.py, data/ dir for JSON storage, uvicorn on assigned port
+- Health endpoint returns {"status": "ok", "service": "<name>", "timestamp": "..."}
+- Use venv at .venv/ (system python is externally managed)
+- Tests use pytest with FastAPI TestClient
+- Persist Pydantic models as JSON with model_dump(mode="json") and restore with model_validate
+
+---
+
+## 2026-02-11 16:17 - US-001: Project scaffolding and dependencies
+- Created project directory structure at /home/paaao/Giga/repos/scrapers/vultisig/app-store-reviews/
+- Created requirements.txt with all required dependencies
+- Created minimal api.py with health check endpoint on port 8103
+- Created data/ directory with .gitkeep, .gitignore, __init__.py
+- Created test_api.py with 2 tests for health endpoint
+- All deps install successfully, all tests pass
+- **Learnings:** System python is externally managed, need venv. reddit-monitor pattern is straightforward FastAPI.
+---
+
+## 2026-02-11 16:45 - US-002: Review data models and storage layer
+- Added Pydantic models for Review + ReviewStore enum
+- Implemented ReviewStorage with JSON persistence for reviews and seen IDs, with dedupe and 10k cap
+- Added tests for storage load/save, dedup, seen ID cap
+- Files changed: models.py, storage.py, test_storage.py, progress.txt
+- **Learnings:** Use datetime field for review date; serialize/deserialize via Pydantic JSON mode for safe roundtrips.
+---

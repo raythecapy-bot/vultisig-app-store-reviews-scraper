@@ -47,3 +47,10 @@ Started: 2026-02-11T16:17:00
 - Files changed: scrapers.py, test_scraper_apple.py, progress.txt
 - **Learnings:** Apple's RSS JSON feed includes a first non-review entry (app metadata) that should be skipped.
 ---
+
+## 2026-02-11 17:20 - US-005: Telegram message formatter
+- Implemented Telegram digest formatter that groups reviews by store, includes summary line with avg rating, star emoji rendering, negative review highlighting, and body truncation.
+- Added tests covering empty input, grouping + stars + summary, negative highlighting, and truncation behavior.
+- Files changed: formatter.py, test_formatter.py, progress.txt
+- **Learnings:** Keep digest output deterministic by rendering store sections in fixed order (iOS then Android) regardless of input ordering.
+---
